@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>To-Do List App</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #6a11cb, #2575fc);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            background: #fff;
+            width: 420px;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .input-section {
+            display: flex;
+            gap: 10px;
+        }
+
+        input {
+            flex: 1;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        .add-btn {
+            background: #2575fc;
+            color: white;
+            border: none;
+            padding: 10px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .add-btn:hover {
+            background: #1a5edb;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+            margin-top: 20px;
+        }
+
+        li {
+            background: #f2f2f2;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        li.completed span {
+            text-decoration: line-through;
+            color: gray;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 6px;
+        }
+
+        .done-btn {
+            background: green;
+            color: white;
+            border: none;
+            padding: 5px 8px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .done-btn:hover {
+            background: darkgreen;
+        }
+
+        .delete-btn {
+            background: red;
+            color: white;
+            border: none;
+            padding: 5px 8px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .delete-btn:hover {
+            background: darkred;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>📝 My To-Do List</h2>
+
+    <div class="input-section">
+        <input type="text" id="taskInput" placeholder="Enter your task...">
+        <button class="add-btn" id="addBtn">Add</button>
+    </div>
+
+    <ul id="taskList"></ul>
+</div>
+
+<script>
+    // 1️⃣ Array to store tasks
+    let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+    const taskInput = document.getElementById("taskInput");
+    const addBtn = document.getElementById("addBtn");
+    const taskList = document.getElementById("taskList");
+
+    // Load tasks on page load
+    document.addEventListener("DOMContentLoaded", renderTasks);
+
+    // Add Task
+    addBtn.addEventListener("click", function() {
+        const text = taskInput.value.trim();
+
+        if (text === "") {
+            alert("Please enter a task!");
+            return;
+        }
+
+        const task = {
+            text: text,
+            completed: false
+        };
+
+        tasks.push(task);   // Add to array
+        saveTasks();        // Save to localStorage
+        renderTasks();      // Update UI
+        taskInput.value = "";
+    });
+
+    // Render tasks using DOM methods
+    function renderTasks() {
+        taskList.innerHTML = "";
+
+        tasks.forEach(function(task, index) {
+
+            const li = document.createElement("li");
+
+            if (task.completed) {
+                li.classList.add("completed");
+            }
+
+            const span = document.createElement("span");
+            span.textContent = task.text;
+
+            const btnGroup = document.createElement("div");
+            btnGroup.classList.add("btn-group");
+
+            // ONLY ONE Done Button
+            const doneBtn = document.createElement("button");
+            doneBtn.textContent = "Done";
+            doneBtn.classList.add("done-btn");
+
+            doneBtn.addEventListener("click", function() {
+                tasks[index].completed = true;   // Mark as done
+                saveTasks();
+                renderTasks();
+            });
+
+            // Delete Button
+            const deleteBtn = document.createElement("button");
+            deleteBtn.textContent = "Delete";
+            deleteBtn.classList.add("delete-btn");
+
+            deleteBtn.addEventListener("click", function() {
+                tasks.splice(index, 1);  // Remove from array
+                saveTasks();
+                renderTasks();
+            });
+
+            btnGroup.appendChild(doneBtn);
+            btnGroup.appendChild(deleteBtn);
+
+            li.appendChild(span);
+            li.appendChild(btnGroup);
+
+            taskList.appendChild(li);
+        });
+    }
+
+    // Save tasks using JSON.stringify()
+    function saveTasks() {
+        localStorage.setItem("tasks", JSON.stringify(tasks));
+    }
+</script>
+
+</body>
+</html>
